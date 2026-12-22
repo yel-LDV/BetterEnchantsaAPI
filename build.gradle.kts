@@ -11,8 +11,11 @@ group = "com.github.yel-LDV"
 version = providers.gradleProperty("version").getOrElse("0.1.0-SNAPSHOT")
 
 repositories {
-    mavenCentral()
-    maven { url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") }
+    maven {
+        url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
+        content { includeGroup("org.spigotmc") }
+    }
+    maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
 }
 
 dependencies {
