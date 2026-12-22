@@ -11,75 +11,20 @@ API Java para que otros plugins Bukkit/Spigot consulten y utilicen los servicios
 
 `BetterEnchantsAPI.get()` puede devolver `null` si el proveedor no está instalado o todavía no registró el servicio. Declara una dependencia del plugin proveedor en el `plugin.yml` del plugin consumidor para controlar el orden de carga. El JAR de esta API no incluye Bukkit ni implementaciones.
 
-## Compilar e instalar localmente
+## Usar desde JitPack
 
-El proyecto no configura publicación en un repositorio remoto ni coordenadas Maven oficiales. Genera el JAR con Gradle desde este directorio. La versión predeterminada es `1.0.0`; el nombre incorpora la fecha de compilación:
-
-```bash
-gradle clean jar
-# build/libs/BetterEnchants-api-1.0.0-<fecha>.jar
-```
-
-Para elegir la versión del artefacto:
-
-```bash
-gradle -PpluginVersion=1.0.0 clean jar
-```
-
-### Maven
-
-Instala el JAR generado en el repositorio Maven local. Sustituye la ruta por el nombre exacto que se generó en `build/libs`:
-
-```bash
-API_JAR="build/libs/BetterEnchants-api-1.0.0-$(date +%Y%m%d).jar"
-mvn install:install-file \
-  -Dfile="$API_JAR" \
-  -DgroupId=mx.angeldl \
-  -DartifactId=betterenchants-api \
-  -Dversion=1.0.0 \
-  -Dpackaging=jar
-```
-
-En el `pom.xml` del plugin consumidor, agrega el repositorio de snapshots de Spigot y ambas dependencias con alcance `provided` (no se empaquetan dentro del plugin):
-
-```xml
-<repositories>
-  <repository>
-    <id>spigotmc-snapshots</id>
-    <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
-  </repository>
-</repositories>
-
-<dependencies>
-  <dependency>
-    <groupId>mx.angeldl</groupId>
-    <artifactId>betterenchants-api</artifactId>
-    <version>1.0.0</version>
-    <scope>provided</scope>
-  </dependency>
-  <dependency>
-    <groupId>org.spigotmc</groupId>
-    <artifactId>spigot-api</artifactId>
-    <version>1.8.8-R0.1-SNAPSHOT</version>
-    <scope>provided</scope>
-  </dependency>
-</dependencies>
-```
-
-### Gradle
-
-Una vez instalado el artefacto con `mvn install:install-file`, agrega `mavenLocal()` y Spigot a los repositorios. `compileOnly` evita empaquetar clases que deben proporcionar el servidor y el plugin BetterEnchants.
+El workflow de GitHub Actions compila la API en cada push y pull request. Cuando un push a la rama predeterminada termina correctamente, crea automáticamente un tag y un GitHub Release `v0.1.<número-de-ejecución>` con el JAR adjunto. Por ejemplo, si el tag generado es `v0.1.1`, espera a que esa versión aparezca como exitosa en [JitPack](https://jitpack.io/#yel-LDV/BetterEnchantsaAPI) y usa exactamente ese tag en la dependencia; no hace falta crear el tag ni subir el JAR manualmente.
 
 Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
 repositories {
-    mavenLocal()
     maven { url = uri("https://hub.spigotmc.org/nexus/content/repositories/snapshots/") }
+    maven { url = uri("https://jitpack.io") }
 }
 
 dependencies {
-    compileOnly("mx.angeldl:betterenchants-api:1.0.0")
+    compileOnly("com.github.yel-LDV:BetterEnchantsaAPI:v0.1.1")
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
 }
 ```
@@ -88,17 +33,32 @@ Groovy DSL (`build.gradle`):
 
 ```groovy
 repositories {
-    mavenLocal()
     maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+    maven { url = 'https://jitpack.io' }
 }
 
 dependencies {
-    compileOnly 'mx.angeldl:betterenchants-api:1.0.0'
+    compileOnly 'com.github.yel-LDV:BetterEnchantsaAPI:v0.1.1'
     compileOnly 'org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT'
 }
 ```
 
-Si no quieres instalarlo en Maven Local, puedes guardar el JAR en `libs/` del plugin consumidor y declararlo como `compileOnly(files("libs/BetterEnchants-api-...jar"))` en Gradle. La API y las clases de Bukkit deben estar disponibles en tiempo de ejecución; evita sombrear/copiar una segunda versión de estas clases dentro del plugin consumidor.
+`compileOnly` evita empaquetar la API y Bukkit dentro del plugin consumidor: el servidor debe proporcionar Bukkit y tener instalado el plugin BetterEnchants. Declara también `depend: [BetterEnchants]` en el `plugin.yml` del consumidor para que BetterEnchants cargue antes. JitPack construye el artefacto a partir del tag; no es necesario instalar el JAR en Maven Local.
+
+## Compilar el JAR localmente
+
+Para generar una copia local (no es necesario para consumir la dependencia desde JitPack):
+
+```bash
+gradle clean jar
+# build/libs/BetterEnchants-api-0.1.0-SNAPSHOT-<fecha>.jar
+```
+
+El nombre incluye la fecha de compilación. Puedes elegir el valor de `pluginVersion` que aparece en ese nombre:
+
+```bash
+gradle -Pversion=1.2.0 clean jar
+```
 
 ## Inicio rápido
 

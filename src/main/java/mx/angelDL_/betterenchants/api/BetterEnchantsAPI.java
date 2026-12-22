@@ -16,6 +16,8 @@ public interface BetterEnchantsAPI {
 
     EnchantControlService enchantControl();
 
+    EnchantRestrictionService enchantRestrictions();
+
     ItemEnchantService items();
 
     ItemCustomizer customizer();
@@ -23,6 +25,10 @@ public interface BetterEnchantsAPI {
     LanguageService languages();
 
     ParticleService particles();
+
+    LightningService lightning();
+
+    ForgeHistoryService forgeHistory();
 
     String apiVersion();
 

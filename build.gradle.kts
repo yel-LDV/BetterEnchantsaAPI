@@ -1,9 +1,14 @@
 import java.text.SimpleDateFormat
 import java.util.Date
+import org.gradle.api.publish.maven.MavenPublication
 
 plugins {
     `java-library`
+    `maven-publish`
 }
+
+group = "com.github.yel-LDV"
+version = providers.gradleProperty("version").getOrElse("0.1.0-SNAPSHOT")
 
 repositories {
     mavenCentral()
@@ -21,7 +26,7 @@ java {
 }
 
 val pluginName: String = project.findProperty("pluginName") as? String ?: "BetterEnchants"
-val pluginVersion: String = project.findProperty("pluginVersion") as? String ?: "1.0.0"
+val pluginVersion: String = project.findProperty("pluginVersion") as? String ?: project.version.toString()
 val buildDate: String = SimpleDateFormat("yyyyMMdd").format(Date())
 
 tasks.jar {
@@ -29,4 +34,13 @@ tasks.jar {
     archiveVersion.set("api-$pluginVersion-$buildDate")
     archiveClassifier.set("")
     outputs.upToDateWhen { false }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+            artifactId = "BetterEnchantsaAPI"
+        }
+    }
 }

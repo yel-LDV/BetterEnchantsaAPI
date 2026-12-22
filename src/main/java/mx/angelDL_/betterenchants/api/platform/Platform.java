@@ -43,6 +43,8 @@ public interface Platform {
 
     void playSound(Player player, String sound, float volume, float pitch);
 
+    void playSound(Player player, Location location, String sound, float volume, float pitch);
+
     boolean supportsCustomModelData();
 
     void setCustomModelData(ItemStack item, int data);
